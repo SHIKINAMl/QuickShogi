@@ -1,0 +1,11 @@
+{
+  "name": "quickshogi",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "リアルタイム将棋 QuickShogi（ビルド不要の静的サイト）",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "python3 -m http.server 8000"
+  }
+}

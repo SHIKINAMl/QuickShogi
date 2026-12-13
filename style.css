@@ -1,0 +1,186 @@
+:root {
+  --bg: #1d1a17;
+  --panel: #2a2520;
+  --text: #f3ece2;
+  --muted: #b3a796;
+  --wood: #e2b864;
+  --wood-dark: #c99a45;
+  --line: #5b4220;
+  --piece: #f6e3b4;
+  --piece-edge: #b58a46;
+  --accent: #e0573c;
+  --ready: #57c27a;
+  --select: #3d8bfd;
+  --board-size: min(92vw, calc(100dvh - 250px), 560px);
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; }
+
+.screen { display: none; min-height: 100dvh; }
+.screen.active { display: flex; align-items: center; justify-content: center; }
+
+/* ---------- タイトル ---------- */
+.title-card {
+  width: min(440px, 94vw);
+  padding: 28px 24px;
+  background: var(--panel);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px #0008;
+  text-align: center;
+}
+h1 { font-size: 2.4rem; margin: 0; letter-spacing: .02em; }
+.logo-q { color: var(--accent); }
+.tagline { color: var(--muted); margin: .4em 0 1.4em; }
+h2 { font-size: 1rem; margin: 0 0 .6em; color: var(--muted); font-weight: 600; }
+.field { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.field span { color: var(--muted); white-space: nowrap; }
+input {
+  flex: 1; min-width: 0;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid #4a4037; background: #1a1714; color: var(--text);
+}
+input:focus { outline: 2px solid var(--select); outline-offset: 1px; }
+.menu-group { margin: 16px 0; padding-top: 14px; border-top: 1px solid #3a332b; }
+.btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.join-row { display: flex; gap: 8px; margin-top: 10px; }
+#code-input { text-transform: uppercase; letter-spacing: .2em; text-align: center; }
+
+.btn {
+  padding: 10px 16px; border-radius: 10px; border: 1px solid #5a4d40;
+  background: #3a322a; color: var(--text); cursor: pointer;
+  transition: transform .06s, background .15s;
+}
+.btn:hover { background: #463c32; }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #ec6a50; }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 6px 10px; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: default; }
+.status { min-height: 1.3em; color: var(--muted); font-size: .9rem; margin: .8em 0 0; }
+.status.error { color: #ff8a73; }
+
+.rules { text-align: left; margin-top: 16px; color: var(--muted); font-size: .9rem; }
+.rules summary { cursor: pointer; color: var(--text); }
+.rules ul { padding-left: 1.2em; line-height: 1.6; }
+.rules b { color: var(--text); }
+.ct-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.ct-table th, .ct-table td { padding: 3px 6px; border-bottom: 1px solid #3a332b; text-align: center; }
+
+.room-code {
+  font-size: 2.6rem; font-weight: 700; letter-spacing: .3em; margin: 14px 0 18px;
+  font-family: ui-monospace, Menlo, monospace; color: var(--wood);
+}
+
+/* ---------- 対局 ---------- */
+#play.active { flex-direction: column; }
+.play-wrap {
+  width: var(--board-size);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 8px 0;
+}
+.player-bar { display: flex; flex-direction: column; gap: 4px; }
+.pinfo { display: flex; justify-content: space-between; align-items: baseline; font-size: .95rem; }
+.pname { font-weight: 700; }
+.ct-text { font-variant-numeric: tabular-nums; color: var(--muted); }
+.ct-text.ready { color: var(--ready); font-weight: 700; }
+.gauge { height: 8px; background: #3a332b; border-radius: 4px; overflow: hidden; }
+.gauge .fill { height: 100%; width: 0; background: var(--wood-dark); border-radius: 4px; }
+.gauge .fill.ready { background: var(--ready); box-shadow: 0 0 8px var(--ready); }
+
+.hand { display: flex; gap: 4px; min-height: calc(var(--board-size) / 9 * .8); flex-wrap: wrap; }
+.hand .hpiece {
+  position: relative;
+  width: calc(var(--board-size) / 9 * .8); height: calc(var(--board-size) / 9 * .8);
+  cursor: pointer;
+}
+.hand .count {
+  position: absolute; right: -4px; bottom: -4px; font-size: .7rem;
+  background: var(--accent); color: #fff; border-radius: 8px; padding: 0 5px; line-height: 1.4;
+}
+.hand .hpiece.selected .piece { outline: 3px solid var(--select); }
+
+.board-wrap { position: relative; }
+.board {
+  width: var(--board-size); height: var(--board-size);
+  display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr);
+  background: var(--wood);
+  border: 3px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 6px 24px #0009;
+  transition: box-shadow .2s;
+  user-select: none; touch-action: manipulation;
+}
+.board.ready { box-shadow: 0 0 0 3px var(--ready), 0 6px 24px #0009; }
+.sq {
+  position: relative;
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.sq:nth-child(9n) { border-right: 0; }
+.sq:nth-child(n+73) { border-bottom: 0; }
+.sq.zone-opp { background: #0000000c; }
+.sq.last { background: #f3d58a; }
+.sq.selected { background: #9ec5ff; }
+.sq.target::after {
+  content: ""; position: absolute; width: 26%; height: 26%; border-radius: 50%;
+  background: #3d8bfd99; pointer-events: none;
+}
+.sq.target.capture::after { width: 86%; height: 86%; background: transparent; border: 3px solid #3d8bfdcc; }
+.sq.premove { box-shadow: inset 0 0 0 3px #b06bff; }
+.sq.flash { animation: flash .45s ease-out; }
+@keyframes flash { from { background: #ff7a5c; } to { background: transparent; } }
+
+.piece {
+  width: 86%; height: 90%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #fbedc8, var(--piece));
+  clip-path: polygon(50% 0, 88% 18%, 100% 100%, 0 100%, 12% 18%);
+  color: #1b1209;
+  font-weight: 700;
+  font-size: calc(var(--board-size) / 9 * .5);
+  line-height: 1;
+  padding-top: 12%;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  filter: drop-shadow(0 1px 0 var(--piece-edge));
+  pointer-events: none;
+}
+.hand .piece { width: 100%; height: 100%; font-size: calc(var(--board-size) / 9 * .42); }
+.piece.opp { transform: rotate(180deg); padding-top: 0; padding-bottom: 12%; }
+.piece.promoted { color: #c0261b; }
+.piece.king { font-size: calc(var(--board-size) / 9 * .55); }
+
+.countdown {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 5rem; font-weight: 800; color: #fff; text-shadow: 0 4px 20px #000;
+  pointer-events: none;
+}
+.promo-pop {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; gap: 8px; padding: 10px; background: var(--panel);
+  border-radius: 12px; box-shadow: 0 8px 30px #000a;
+}
+.promo-pop[hidden] { display: none; }
+
+.toolbar { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--muted); }
+.toolbar .net { flex: 1; text-align: center; }
+.toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.toast { min-height: 1.2em; text-align: center; margin: 0; color: #ffb39f; font-size: .9rem; }
+
+.result {
+  position: fixed; inset: 0; background: #000a;
+  display: flex; align-items: center; justify-content: center;
+}
+.result[hidden] { display: none; }
+.result-card {
+  background: var(--panel); padding: 26px 30px; border-radius: 16px; text-align: center;
+  min-width: min(320px, 90vw); box-shadow: 0 10px 40px #000;
+}
+.result-card h2 { font-size: 2rem; color: var(--text); margin: 0 0 .2em; }
+.result-card h2.win { color: var(--wood); }
+.result-card h2.lose { color: #8fa3c0; }

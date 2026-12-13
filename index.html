@@ -1,40 +1,120 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity WebGL Player | QuickShogi</title>
-  </head>
-  <body style="text-align: center; padding: 0; border: 0; margin: 0;">
-    <canvas id="unity-canvas" width=960 height=600 tabindex="-1" style="width: 960px; height: 600px; background: #231F20"></canvas>
-    <script src="Build/Build.loader.js"></script>
-    <script>
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>QuickShogi — リアルタイム将棋</title>
+  <meta name="description" content="手番なし！クールタイムが明けたら即指せるリアルタイム将棋。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- タイトル -->
+  <section id="title" class="screen active">
+    <div class="title-card">
+      <h1><span class="logo-q">Quick</span>Shogi</h1>
+      <p class="tagline">手番なし。クールタイムが明けたら、すぐ指せ。</p>
 
-        var canvas = document.querySelector("#unity-canvas");
-        canvas.style.width = "100%";
-        canvas.style.height = "100%";
-        canvas.style.position = "fixed";
+      <label class="field">
+        <span>なまえ</span>
+        <input id="name-input" maxlength="12" placeholder="プレイヤー" autocomplete="nickname">
+      </label>
 
-        document.body.style.textAlign = "left";
-      }
+      <div class="menu-group">
+        <h2>CPU と練習</h2>
+        <div class="btn-row">
+          <button class="btn" data-cpu="easy">やさしい</button>
+          <button class="btn" data-cpu="normal">ふつう</button>
+          <button class="btn" data-cpu="hard">つよい</button>
+        </div>
+      </div>
 
-      createUnityInstance(document.querySelector("#unity-canvas"), {
-        dataUrl: "Build/79aa7f4e75d29eec914c6cd823e56086.data.unityweb",
-        frameworkUrl: "Build/a397915d35fa9c1affc1f01e09bbef6b.js.unityweb",
-        codeUrl: "Build/a762addcd1affcd92f88766b47de2d2b.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "DefaultCompany",
-        productName: "QuickShogi",
-        productVersion: "1.0",
-        // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
-        // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
-      });
-    </script>
-  </body>
+      <div class="menu-group">
+        <h2>オンライン対戦</h2>
+        <div class="btn-row">
+          <button class="btn primary" id="host-btn">部屋を作る</button>
+        </div>
+        <div class="join-row">
+          <input id="code-input" maxlength="8" placeholder="部屋コード" autocapitalize="characters" autocomplete="off">
+          <button class="btn" id="join-btn">入る</button>
+        </div>
+        <p class="status" id="title-status" role="status"></p>
+      </div>
+
+      <details class="rules">
+        <summary>あそびかた</summary>
+        <ul>
+          <li>交互の手番はありません。<b>自分のクールタイム（CT）が明けていれば、いつでも指せます。</b></li>
+          <li>動かした駒によって次の CT が変わります。歩は速く、飛車・角は重い。</li>
+          <li>王手放置もOK。<b>相手の玉を取ったら勝ち。</b></li>
+          <li>CT 中にも駒を選んで行き先を指定できます（<b>予約</b>）。明けた瞬間に指されます。</li>
+          <li>持ち駒は打てます（二歩・行き所のない駒は不可）。</li>
+        </ul>
+        <table class="ct-table" id="ct-table"></table>
+      </details>
+    </div>
+  </section>
+
+  <!-- 待機（部屋作成） -->
+  <section id="lobby" class="screen">
+    <div class="title-card">
+      <h2>相手を待っています…</h2>
+      <p>この部屋コードを相手に伝えてください</p>
+      <div class="room-code" id="room-code">-----</div>
+      <div class="btn-row">
+        <button class="btn" id="copy-link">招待リンクをコピー</button>
+        <button class="btn ghost" id="lobby-cancel">やめる</button>
+      </div>
+      <p class="status" id="lobby-status" role="status"></p>
+    </div>
+  </section>
+
+  <!-- 対局 -->
+  <section id="play" class="screen">
+    <div class="play-wrap">
+      <div class="player-bar opp" id="bar-opp">
+        <div class="pinfo"><span class="pname" id="name-opp"></span><span class="ct-text" id="ct-opp"></span></div>
+        <div class="gauge"><div class="fill" id="gauge-opp"></div></div>
+        <div class="hand" id="hand-opp"></div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+        <div class="countdown" id="countdown"></div>
+        <div class="promo-pop" id="promo-pop" hidden>
+          <button class="btn" data-promo="1">成る</button>
+          <button class="btn ghost" data-promo="0">成らない</button>
+        </div>
+      </div>
+
+      <div class="player-bar me" id="bar-me">
+        <div class="hand" id="hand-me"></div>
+        <div class="gauge"><div class="fill" id="gauge-me"></div></div>
+        <div class="pinfo"><span class="pname" id="name-me"></span><span class="ct-text" id="ct-me"></span></div>
+      </div>
+
+      <div class="toolbar">
+        <label class="toggle"><input type="checkbox" id="auto-promo" checked> 自動で成る</label>
+        <button class="btn small ghost" id="sound-btn" aria-pressed="true">音 ON</button>
+        <span class="net" id="net-status"></span>
+        <button class="btn small ghost" id="resign-btn">投了</button>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+    </div>
+
+    <div class="result" id="result" hidden>
+      <div class="result-card">
+        <h2 id="result-title"></h2>
+        <p id="result-sub"></p>
+        <div class="btn-row">
+          <button class="btn primary" id="rematch-btn">もう一局</button>
+          <button class="btn ghost" id="exit-btn">タイトルへ</button>
+        </div>
+        <p class="status" id="rematch-status"></p>
+      </div>
+    </div>
+  </section>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
 </html>
